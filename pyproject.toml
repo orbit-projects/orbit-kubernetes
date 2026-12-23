@@ -18,7 +18,7 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-kubernetes = ["kubernetes-asyncio>=36.1,<37"]
+kubernetes = ["kubernetes-asyncio>=36.1,<38"]
 dev = [
   "pytest>=8,<10",
   "pytest-asyncio>=0.24,<2",
