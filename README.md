@@ -14,8 +14,10 @@ python -m pip install 'orbit-kubernetes[kubernetes]'
 Orbit also provides a separately installable Go process-plugin variant, `orbit-kubernetes-go`, for
 deployments that prefer a standalone Go provider process. Both variants implement the same
 `orbit.discovery.v1` contract. Select one explicitly in application wiring: the Python variant
-registers `KubernetesServiceDiscovery`; the Go variant is supervised by Core and exposed through
-`orbit-discovery[process]`'s `ProcessServiceDiscovery`. Core remains Python in both cases.
+registers `KubernetesServiceDiscovery`; the Go executable implements the Orbit process-plugin
+protocol and requires a compatible host supplied by the application. The current Orbit Core package
+does not provide that process host. `orbit-discovery[process]` supplies a host-neutral
+`ProcessServiceDiscovery` bridge; it does not start or supervise the Go process.
 
 ## Resolve a Service
 
@@ -73,7 +75,7 @@ defense.
 
 ## Documentation
 
-The package-specific guides cover [architecture](docs/architecture/overview.md), [operations and security](docs/operations/README.md), and [development](docs/development/README.md), with [security guidance](docs/security/overview.md). The [documentation index](docs/README.md) links to the full package overview and project policies.
+The package-specific guides cover [architecture](docs/architecture/overview.md), [operations and security](docs/operations/README.md), and [development](docs/development/README.md), with [security guidance](docs/security/overview.md). See the [changelog](CHANGELOG.md) for notable changes. The [documentation index](docs/README.md) links to the full package overview and project policies.
 
 ## Development
 

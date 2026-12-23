@@ -18,8 +18,11 @@ application / Orbit Core container
 ```
 
 The alternative `orbit-kubernetes-go` process adapter uses the versioned
-`orbit.discovery.v1` contract. Select and wire one provider implementation explicitly; this Python
-package does not launch or supervise the Go process.
+`orbit.discovery.v1` contract and the Orbit process-plugin protocol. It requires a compatible
+process host supplied by the application; the current Orbit Core package does not provide that
+host. `orbit-discovery[process]` supplies a host-neutral bridge and does not start or supervise the
+Go process. Select and wire one provider implementation explicitly; this Python package does not
+launch or supervise the Go process.
 
 ## Resolution flow
 
