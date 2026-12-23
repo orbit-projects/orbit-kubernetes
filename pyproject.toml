@@ -26,6 +26,7 @@ dev = [
   "mypy>=1.13,<2",
   "build>=1.2,<2",
   "PyYAML>=6,<7",
+  "pip-audit>=2.7,<3",
 ]
 
 [tool.hatch.build.targets.wheel]
