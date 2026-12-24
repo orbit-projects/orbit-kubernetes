@@ -8,7 +8,8 @@ This package is in alpha and supports Python 3.11–3.14. The Kubernetes client 
 extra:
 
 ```bash
-python -m pip install 'orbit-kubernetes[kubernetes]'
+# Run from the Orbit workspace root after checking out these sibling repositories.
+python -m pip install -e ./orbit-core -e ./orbit-discovery -e './orbit-kubernetes[kubernetes]'
 ```
 
 Orbit also provides a separately installable Go process-plugin variant, `orbit-kubernetes-go`, for
