@@ -25,7 +25,7 @@ Review and adapt
 Install KEDA and its HTTP Add-on using their official versioned installation instructions. Confirm
 the installed release serves `http.keda.sh/v1beta1`, `keda.sh/v1alpha1`, and the Gateway API versions
 used by the example. Install the Gateway API CRDs and configure `orbit-public` as in the
-[`orbit-gateway` deployment guide](../../../orbit-gateway/docs/deployment/nginx-gateway-fabric.md).
+[`orbit-gateway` deployment guide](https://github.com/orbit-projects/orbit-gateway/blob/main/docs/deployment/nginx-gateway-fabric.md).
 Apply the `InterceptorRoute` before the `ScaledObject`, then apply the `ReferenceGrant` and
 `HTTPRoute`. Check readiness conditions for the route and scaler before shifting production
 traffic.
