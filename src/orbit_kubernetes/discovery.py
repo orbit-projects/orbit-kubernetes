@@ -204,8 +204,8 @@ class KubernetesServiceDiscovery:
     async def aclose(self) -> None:
         """Stop accepting work and finish shared client cleanup before cancellation propagates."""
         task = self._close_task
-        retry_failed_close = task is not None and task.done() and (
-            task.cancelled() or task.exception() is not None
+        retry_failed_close = (
+            task is not None and task.done() and (task.cancelled() or task.exception() is not None)
         )
         if task is None or retry_failed_close:
             self._closed = True
