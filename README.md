@@ -8,9 +8,11 @@ This package is in alpha and supports Python 3.11–3.14. The Kubernetes client 
 extra:
 
 ```bash
-# Run from the Orbit workspace root after checking out these sibling repositories.
-python -m pip install -e ./orbit-core -e ./orbit-discovery -e './orbit-kubernetes[kubernetes]'
+python -m pip install 'orbit-kubernetes[kubernetes]'
 ```
+
+Resolve the package and its `orbit-discovery` dependency from the package sources configured for
+your environment.
 
 Orbit also provides a separately installable Go process-plugin variant, `orbit-kubernetes-go`, for
 deployments that prefer a standalone Go provider process. Both variants implement the same
@@ -89,9 +91,9 @@ mypy
 python -m build
 ```
 
-Tests use a fake async API client and do not require a cluster. Live cluster RBAC, API compatibility,
-rollout, and network behavior need validation in a representative Kubernetes environment before a
-production release.
+The [development guide](docs/development/README.md) separates deterministic client-boundary tests
+from live cluster verification. RBAC, API compatibility, rollout, and network behavior need
+validation in a representative Kubernetes environment.
 
 Licensed under Apache-2.0.
 

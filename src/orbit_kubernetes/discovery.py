@@ -34,6 +34,19 @@ _MAX_ENDPOINTS = 4_096
 _LOCK_STRIPES = 64
 
 
+async def _wait_for_close(task: asyncio.Task[None]) -> None:
+    """Finish shared client cleanup before propagating caller cancellation."""
+    cancelled = False
+    while not task.done():
+        try:
+            await asyncio.shield(task)
+        except asyncio.CancelledError:
+            cancelled = True
+    task.result()
+    if cancelled:
+        raise asyncio.CancelledError
+
+
 class _EndpointSliceApi(Protocol):
     """Small async surface required from Kubernetes DiscoveryV1Api."""
 
@@ -98,8 +111,7 @@ class KubernetesServiceDiscovery:
         self._cache: OrderedDict[str, tuple[float, tuple[ServiceInstance, ...]]] = OrderedDict()
         self._locks = tuple(asyncio.Lock() for _ in range(_LOCK_STRIPES))
         self._condition = asyncio.Condition()
-        self._close_lock = asyncio.Lock()
-        self._close_done = False
+        self._close_task: asyncio.Task[None] | None = None
         self._active = 0
         self._closed = False
 
@@ -190,24 +202,31 @@ class KubernetesServiceDiscovery:
                     self._condition.notify_all()
 
     async def aclose(self) -> None:
-        """Stop accepting work, wait for active requests, then close the owned client once."""
-        async with self._close_lock:
-            if self._close_done:
-                return
-            async with self._condition:
-                self._closed = True
-                await self._condition.wait_for(lambda: self._active == 0)
-            self._cache.clear()
-            if self._close is not None:
-                try:
-                    result = self._close()
-                    if hasattr(result, "__await__"):
-                        await result
-                except asyncio.CancelledError:
-                    raise
-                except Exception:
-                    raise DiscoveryError("Could not close the Kubernetes API client.") from None
-            self._close_done = True
+        """Stop accepting work and finish shared client cleanup before cancellation propagates."""
+        task = self._close_task
+        retry_failed_close = (
+            task is not None and task.done() and (task.cancelled() or task.exception() is not None)
+        )
+        if task is None or retry_failed_close:
+            self._closed = True
+            task = asyncio.create_task(self._close_resources())
+            self._close_task = task
+        await _wait_for_close(task)
+
+    async def _close_resources(self) -> None:
+        """Drain active lookups and release the owned client in one shared task."""
+        async with self._condition:
+            await self._condition.wait_for(lambda: self._active == 0)
+        self._cache.clear()
+        if self._close is not None:
+            try:
+                result = self._close()
+                if hasattr(result, "__await__"):
+                    await result
+            except asyncio.CancelledError:
+                raise
+            except Exception:
+                raise DiscoveryError("Could not close the Kubernetes API client.") from None
 
     async def __aenter__(self) -> KubernetesServiceDiscovery:
         """Return this open resolver as an async context manager."""

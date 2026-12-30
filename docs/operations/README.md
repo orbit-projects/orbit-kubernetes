@@ -57,7 +57,8 @@ application.container.register_resource(DISCOVERY_DEPENDENCY_KEY, discovery_reso
 
 Without a managed container registration, the code that creates the resolver owns `aclose()`.
 Shutdown stops new lookups, drains active resolutions, clears cached snapshots, and closes the owned
-API client once. A cancellation during a lookup propagates to the caller.
+API client once. A cancelled shutdown call waits for that cleanup to finish before cancellation
+propagates. A cancellation during a lookup propagates to the caller.
 
 ## Configuration and bounds
 

@@ -223,6 +223,41 @@ async def test_close_waits_for_active_resolution_and_rejects_new_work() -> None:
 
 
 @pytest.mark.asyncio
+async def test_cancelled_close_waiter_still_finishes_owned_client_cleanup() -> None:
+    started = asyncio.Event()
+    finish = asyncio.Event()
+    closed = asyncio.Event()
+
+    class SlowApi(FakeApi):
+        async def list_namespaced_endpoint_slice(self, namespace: str, **kwargs: Any) -> NS:
+            started.set()
+            await finish.wait()
+            return page([])
+
+    async def close() -> None:
+        closed.set()
+
+    discovery = KubernetesServiceDiscovery(
+        SlowApi(), namespace="apps", port_name="http", close=close
+    )
+    resolution = asyncio.create_task(discovery.resolve("catalog"))
+    await started.wait()
+    closing = asyncio.create_task(discovery.aclose())
+    await asyncio.sleep(0)
+    closing.cancel()
+    await asyncio.sleep(0)
+    assert not closed.is_set()
+
+    finish.set()
+    await resolution
+    with pytest.raises(asyncio.CancelledError):
+        await closing
+    assert closed.is_set()
+    with pytest.raises(DiscoveryError, match="closed"):
+        await discovery.resolve("catalog")
+
+
+@pytest.mark.asyncio
 async def test_in_cluster_factory_accepts_sync_loader_and_owns_isolated_client(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

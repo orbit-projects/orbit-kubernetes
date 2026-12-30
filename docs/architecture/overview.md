@@ -57,16 +57,13 @@ EndpointSlice updates.
 
 Factories create isolated Kubernetes client configuration and return a resolver that owns its API
 client. `aclose()` prevents new lookups, drains active requests, clears the cache, and closes the
-client. A caller that supplies a custom API object may supply a close callback; the default
-constructor does not assume ownership of arbitrary injected clients.
+client. Cleanup runs in one shared task; if a caller cancels `aclose()`, cleanup finishes before
+cancellation propagates. A caller that supplies a custom API object may supply a close callback;
+the default constructor does not assume ownership of arbitrary injected clients.
 
 Kubernetes-specific failures are normalized to `DiscoveryError` without exposing SDK response
 bodies or credentials. Task cancellation propagates. A 404 maps to an empty endpoint tuple. The
 caller owns endpoint selection, health checks, outbound connection policy, and application retries.
 
-## Implemented module
-
-- `src/orbit_kubernetes/discovery.py`: factories, endpoint pagination and validation, cache,
-  concurrency coalescing, and client lifecycle.
-- `deploy/kubernetes/`: optional KEDA HTTP scale-to-zero and Istio mTLS reference manifests. These
-  deployment examples do not add runtime dependencies or imply that Orbit operates those controllers.
+The Python adapter implements service discovery only. The KEDA and Istio guides describe optional
+deployment integrations; they are not controllers operated by this package.
